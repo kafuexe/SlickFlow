@@ -96,11 +96,17 @@ public class SettingsViewModel : INotifyPropertyChanged
         _pythonPath = _settings.PythonPath;
         _usePwsh = _settings.UsePwsh;
 
+        // Script creation
+        _scriptsDirPath = _settings.ScriptsDirPath;
+        _scriptEditorPath = _settings.ScriptEditorPath;
+
         // Commands
         SaveCommand = new RelayCommand(_ => Save());
         BrowseDbFolderCommand = new RelayCommand(_ => BrowseDbFile());
         BrowseIconFolderCommand = new RelayCommand(_ => BrowseIconFolder());
         BrowsePythonCommand = new RelayCommand(_ => BrowsePython());
+        BrowseScriptsFolderCommand = new RelayCommand(_ => BrowseScriptsFolder());
+        BrowseScriptEditorCommand = new RelayCommand(_ => BrowseScriptEditor());
         ReloadItemsCommand = new RelayCommand(_ => ReloadItems());
         AddItemCommand = new RelayCommand(_ => AddItem());
         ImportSlickRunCommand = new RelayCommand(_ => ImportSlickRun());
@@ -192,6 +198,30 @@ public class SettingsViewModel : INotifyPropertyChanged
         }
     }
 
+    private string _scriptsDirPath = string.Empty;
+    public string ScriptsDirPath
+    {
+        get => _scriptsDirPath;
+        set
+        {
+            if (_scriptsDirPath == value) return;
+            _scriptsDirPath = value;
+            OnPropertyChanged(nameof(ScriptsDirPath));
+        }
+    }
+
+    private string _scriptEditorPath = string.Empty;
+    public string ScriptEditorPath
+    {
+        get => _scriptEditorPath;
+        set
+        {
+            if (_scriptEditorPath == value) return;
+            _scriptEditorPath = value;
+            OnPropertyChanged(nameof(ScriptEditorPath));
+        }
+    }
+
     #endregion
 
     #region Commands
@@ -200,6 +230,8 @@ public class SettingsViewModel : INotifyPropertyChanged
     public ICommand BrowseDbFolderCommand { get; }
     public ICommand BrowseIconFolderCommand { get; }
     public ICommand BrowsePythonCommand { get; }
+    public ICommand BrowseScriptsFolderCommand { get; }
+    public ICommand BrowseScriptEditorCommand { get; }
     public ICommand ReloadItemsCommand { get; }
     public ICommand AddItemCommand { get; }
     public ICommand ImportSlickRunCommand { get; }
@@ -215,10 +247,14 @@ public class SettingsViewModel : INotifyPropertyChanged
         _settings.IconDirPath = IconDirPath ?? string.Empty;
         _settings.PythonPath = PythonPath ?? string.Empty;
         _settings.UsePwsh = UsePwsh;
+        _settings.ScriptsDirPath = ScriptsDirPath ?? string.Empty;
+        _settings.ScriptEditorPath = ScriptEditorPath ?? string.Empty;
 
         SettingsManager.Save(_settings);
         ScriptLauncher.PythonPath = _settings.PythonPath;
         ScriptLauncher.UsePwsh = _settings.UsePwsh;
+        ScriptCreator.ScriptsDirPath = _settings.ScriptsDirPath;
+        ScriptCreator.EditorPath = _settings.ScriptEditorPath;
 
         SavedDbPath = _settings.DbFilePath;
         SavedIconDirPath = _settings.IconDirPath;
@@ -244,6 +280,47 @@ public class SettingsViewModel : INotifyPropertyChanged
 
             if (dlg.ShowDialog() == DialogResult.OK)
                 PythonPath = dlg.FileName;
+        }
+        catch { }
+    }
+
+    private void BrowseScriptsFolder()
+    {
+        try
+        {
+            using var dlg = new FolderBrowserDialog
+            {
+                Description = "Select folder for new scripts"
+            };
+
+            if (!string.IsNullOrWhiteSpace(ScriptsDirPath) && Directory.Exists(ScriptsDirPath))
+                dlg.SelectedPath = ScriptsDirPath;
+
+            if (dlg.ShowDialog() == DialogResult.OK)
+                ScriptsDirPath = dlg.SelectedPath;
+        }
+        catch { }
+    }
+
+    private void BrowseScriptEditor()
+    {
+        try
+        {
+            using var dlg = new OpenFileDialog
+            {
+                Title = "Select the editor new scripts open in",
+                Filter = "Programs (*.exe;*.cmd;*.bat)|*.exe;*.cmd;*.bat|All files (*.*)|*.*"
+            };
+
+            if (!string.IsNullOrWhiteSpace(ScriptEditorPath))
+            {
+                var dir = Path.GetDirectoryName(ScriptEditorPath.Trim('"'));
+                if (!string.IsNullOrEmpty(dir) && Directory.Exists(dir))
+                    dlg.InitialDirectory = dir;
+            }
+
+            if (dlg.ShowDialog() == DialogResult.OK)
+                ScriptEditorPath = dlg.FileName;
         }
         catch { }
     }

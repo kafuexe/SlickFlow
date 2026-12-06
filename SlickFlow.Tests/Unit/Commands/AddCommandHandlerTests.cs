@@ -21,11 +21,20 @@ public class AddCommandHandlerTests
     }
 
     [Fact]
-    public void Handle_TooFewArgs_ReturnsUsage()
+    public void Handle_NoArgs_ReturnsUsage()
     {
-        var results = _handler.Handle(new[] { "np" });
+        var results = _handler.Handle(Array.Empty<string>());
         results.Should().HaveCount(1);
         results[0].Title.Should().Contain("Usage");
+    }
+
+    [Fact]
+    public void Handle_AliasOnly_OffersCreateScriptAndUsage()
+    {
+        var results = _handler.Handle(new[] { "np" });
+        results.Select(r => r.Title).Should().Contain("Create script file");
+        results.Should().Contain(r => r.Title.Contains("Usage"));
+        results.OrderByDescending(r => r.Score).First().Title.Should().Be("Create script file");
     }
 
     [Fact]

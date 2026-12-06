@@ -45,10 +45,12 @@ public class SlickFlow : IPlugin, IContextMenu , ISettingProvider
         Settings = SettingsManager.Load();
         ScriptLauncher.PythonPath = Settings.PythonPath;
         ScriptLauncher.UsePwsh = Settings.UsePwsh;
+        ScriptCreator.ScriptsDirPath = Settings.ScriptsDirPath;
+        ScriptCreator.EditorPath = Settings.ScriptEditorPath;
         _iconHelper = new IconHelper(Settings.IconDirPath);
         _itemRepo = new ItemRepository(Settings.DbFilePath);
         _itemValidator = new ItemValidator(_itemRepo, _slickFlowIcon);
-        _commandProcessor = new CommandProcessor(_itemRepo, _itemValidator, _iconHelper, _slickFlowIcon);
+        _commandProcessor = new CommandProcessor(_itemRepo, _itemValidator, _iconHelper, _slickFlowIcon, _context.API);
         _itemSearcher = new ItemSearcher();
         _context.API.LogInfo("SlickFlow", "Plugin loaded successfully.");
         

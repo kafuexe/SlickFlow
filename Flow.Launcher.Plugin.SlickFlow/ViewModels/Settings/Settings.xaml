@@ -21,6 +21,10 @@
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" /> <!-- filler -->
         </Grid.RowDefinitions>
         <Grid.ColumnDefinitions>
@@ -96,15 +100,58 @@
                   ToolTip="Falls back to Windows PowerShell when pwsh isn't installed."
                   IsChecked="{Binding UsePwsh}" />
 
+        <!-- Scripts Folder Label -->
+        <TextBlock Grid.Row="7" Grid.Column="0" Text="Scripts Folder (where &quot;add &lt;alias&gt; script&quot; saves new scripts):"
+                   Margin="0,6,0,0" VerticalAlignment="Center" TextWrapping="Wrap" />
+
+        <!-- Scripts Folder Path + Browse -->
+        <Grid Grid.Row="8" Grid.Column="0" Margin="0,4,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <TextBox Grid.Column="0"
+                     VerticalAlignment="Center"
+                     Text="{Binding ScriptsDirPath}" />
+
+            <Button Grid.Column="1"
+                    Content="Browse"
+                    Margin="6,0,0,0"
+                    Command="{Binding BrowseScriptsFolderCommand}" />
+        </Grid>
+
+        <!-- Script Editor Label -->
+        <TextBlock Grid.Row="9" Grid.Column="0" Text="Script Editor (empty = Notepad):"
+                   Margin="0,6,0,0" VerticalAlignment="Center" />
+
+        <!-- Script Editor Path + Browse -->
+        <Grid Grid.Row="10" Grid.Column="0" Margin="0,4,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <TextBox Grid.Column="0"
+                     VerticalAlignment="Center"
+                     ToolTip="An editor's .exe, e.g. Code.exe for VS Code. New scripts open in it."
+                     Text="{Binding ScriptEditorPath}" />
+
+            <Button Grid.Column="1"
+                    Content="Browse"
+                    Margin="6,0,0,0"
+                    Command="{Binding BrowseScriptEditorCommand}" />
+        </Grid>
+
         <!-- Action Buttons -->
-        <StackPanel Grid.Row="7" Grid.Column="0" Orientation="Horizontal" Margin="0,6,0,0">
+        <StackPanel Grid.Row="11" Grid.Column="0" Orientation="Horizontal" Margin="0,6,0,0">
             <Button Content="Save" Width="80" Command="{Binding SaveCommand}" />
             <Button Content="Add Item" Width="90" Margin="6,0,0,0" Command="{Binding AddItemCommand}" />
             <Button Content="Refresh" Width="80" Margin="6,0,0,0" Command="{Binding ReloadItemsCommand}" />
         </StackPanel>
 
         <!-- Import -->
-        <StackPanel Grid.Row="8" Grid.Column="0" Orientation="Horizontal" Margin="0,6,0,0">
+        <StackPanel Grid.Row="12" Grid.Column="0" Orientation="Horizontal" Margin="0,6,0,0">
             <Button Content="Import from SlickRun (.qrs)…"
                     Padding="8,0"
                     ToolTip="Add MagicWords from a SlickRun .qrs/.srl file. Existing items are never changed."
@@ -112,7 +159,7 @@
         </StackPanel>
 
         <!-- Help: round "?" button pinned to the bottom-left -->
-        <Button Grid.Row="9" Grid.Column="0"
+        <Button Grid.Row="13" Grid.Column="0"
                 HorizontalAlignment="Left"
                 VerticalAlignment="Bottom"
                 Margin="0,8,0,0"
@@ -204,7 +251,7 @@
         </Grid>
 
         <!-- Items List -->
-        <ListBox Grid.Row="2" Grid.Column="1" Grid.RowSpan="8"
+        <ListBox Grid.Row="2" Grid.Column="1" Grid.RowSpan="12"
             ItemsSource="{Binding Items}"
             MaxHeight="500"
             HorizontalContentAlignment="Stretch"

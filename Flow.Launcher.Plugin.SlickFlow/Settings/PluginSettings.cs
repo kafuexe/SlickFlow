@@ -11,6 +11,12 @@ public class Settings
   public string PythonPath { get; set; } = string.Empty;
   public bool UsePwsh { get; set; } = false;
 
+  /// <summary>Folder new scripts created with "add &lt;alias&gt; script" are saved in.</summary>
+  public string ScriptsDirPath { get; set; } = string.Empty;
+
+  /// <summary>Editor new scripts are opened in. Empty = Notepad.</summary>
+  public string ScriptEditorPath { get; set; } = string.Empty;
+
 }
 
 static class SettingsLoader

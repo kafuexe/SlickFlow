@@ -128,6 +128,20 @@ add rename C:\scripts\rename.py --dry-run
 
 Python is found on `PATH` unless you set a Python interpreter (an exe or an install folder) in [settings](#settings-window). If PowerShell 7 is enabled but not installed, Windows PowerShell is used.
 
+#### Create a new script from Flow
+
+Type `add` and the aliases, without a target:
+
+```bash
+add aliasOne|anotherAlias
+```
+
+1. Pick **Create script file**. The bar changes to `add aliasOne|anotherAlias script`.
+2. Pick **PowerShell script** or **Python script** (type `py` or `power` to filter).
+3. SlickFlow creates `aliasOne.ps1` (or `.py`) in your scripts folder, adds an item for it with all the aliases, and opens the file in your script editor.
+
+The file is named after the first alias as you typed it. If the file already exists it is reused, never overwritten. Set the scripts folder and the editor (Notepad by default, or e.g. VS Code's `Code.exe`) in [settings](#settings-window).
+
 ### Meta items: one alias, many launches
 
 A meta item's target is a list of things to launch, each wrapped in `@`. Each part can be one of your aliases, or a URL, file, folder or program:
@@ -249,6 +263,8 @@ Left side:
 - **Icon Folder Path**: where icons are saved.
 - **Python Interpreter**: `python.exe` or an install folder. Leave empty to use the one on `PATH`.
 - **Run .ps1 scripts with PowerShell 7**: use `pwsh` instead of Windows PowerShell.
+- **Scripts Folder**: where [new scripts](#create-a-new-script-from-flow) are saved. Defaults to a `scripts` folder next to the icons folder.
+- **Script Editor**: the program new scripts open in. Leave empty for Notepad.
 - **Save / Add Item / Refresh**, and **Import from SlickRun**.
 - **?** (bottom left): opens this guide.
 
