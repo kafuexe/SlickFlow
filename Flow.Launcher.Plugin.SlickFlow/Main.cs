@@ -47,6 +47,9 @@ public class SlickFlow : IPlugin, IContextMenu , ISettingProvider
         ScriptLauncher.UsePwsh = Settings.UsePwsh;
         ScriptCreator.ScriptsDirPath = Settings.ScriptsDirPath;
         ScriptCreator.EditorPath = Settings.ScriptEditorPath;
+        ScriptLauncher.NodePath = Settings.NodePath;
+        ScriptLauncher.BashPath = Settings.BashPath;
+        ScriptLauncher.AutoHotkeyPath = Settings.AutoHotkeyPath;
         _iconHelper = new IconHelper(Settings.IconDirPath);
         _itemRepo = new ItemRepository(Settings.DbFilePath);
         _itemValidator = new ItemValidator(_itemRepo, _slickFlowIcon);

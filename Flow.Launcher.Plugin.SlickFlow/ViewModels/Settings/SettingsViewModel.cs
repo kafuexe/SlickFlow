@@ -92,9 +92,12 @@ public class SettingsViewModel : INotifyPropertyChanged
         _iconDirPath = _settings.IconDirPath ;
         SavedIconDirPath = _settings.IconDirPath ;
 
-        // Python installation
+        // Script interpreters
         _pythonPath = _settings.PythonPath;
         _usePwsh = _settings.UsePwsh;
+        _nodePath = _settings.NodePath;
+        _bashPath = _settings.BashPath;
+        _autoHotkeyPath = _settings.AutoHotkeyPath;
 
         // Script creation
         _scriptsDirPath = _settings.ScriptsDirPath;
@@ -107,6 +110,9 @@ public class SettingsViewModel : INotifyPropertyChanged
         BrowsePythonCommand = new RelayCommand(_ => BrowsePython());
         BrowseScriptsFolderCommand = new RelayCommand(_ => BrowseScriptsFolder());
         BrowseScriptEditorCommand = new RelayCommand(_ => BrowseScriptEditor());
+        BrowseNodeCommand = new RelayCommand(_ => BrowseNode());
+        BrowseBashCommand = new RelayCommand(_ => BrowseBash());
+        BrowseAutoHotkeyCommand = new RelayCommand(_ => BrowseAutoHotkey());
         ReloadItemsCommand = new RelayCommand(_ => ReloadItems());
         AddItemCommand = new RelayCommand(_ => AddItem());
         ImportSlickRunCommand = new RelayCommand(_ => ImportSlickRun());
@@ -222,6 +228,42 @@ public class SettingsViewModel : INotifyPropertyChanged
         }
     }
 
+    private string _nodePath = string.Empty;
+    public string NodePath
+    {
+        get => _nodePath;
+        set
+        {
+            if (_nodePath == value) return;
+            _nodePath = value;
+            OnPropertyChanged(nameof(NodePath));
+        }
+    }
+
+    private string _bashPath = string.Empty;
+    public string BashPath
+    {
+        get => _bashPath;
+        set
+        {
+            if (_bashPath == value) return;
+            _bashPath = value;
+            OnPropertyChanged(nameof(BashPath));
+        }
+    }
+
+    private string _autoHotkeyPath = string.Empty;
+    public string AutoHotkeyPath
+    {
+        get => _autoHotkeyPath;
+        set
+        {
+            if (_autoHotkeyPath == value) return;
+            _autoHotkeyPath = value;
+            OnPropertyChanged(nameof(AutoHotkeyPath));
+        }
+    }
+
     #endregion
 
     #region Commands
@@ -232,6 +274,9 @@ public class SettingsViewModel : INotifyPropertyChanged
     public ICommand BrowsePythonCommand { get; }
     public ICommand BrowseScriptsFolderCommand { get; }
     public ICommand BrowseScriptEditorCommand { get; }
+    public ICommand BrowseNodeCommand { get; }
+    public ICommand BrowseBashCommand { get; }
+    public ICommand BrowseAutoHotkeyCommand { get; }
     public ICommand ReloadItemsCommand { get; }
     public ICommand AddItemCommand { get; }
     public ICommand ImportSlickRunCommand { get; }
@@ -249,39 +294,68 @@ public class SettingsViewModel : INotifyPropertyChanged
         _settings.UsePwsh = UsePwsh;
         _settings.ScriptsDirPath = ScriptsDirPath ?? string.Empty;
         _settings.ScriptEditorPath = ScriptEditorPath ?? string.Empty;
+        _settings.NodePath = NodePath ?? string.Empty;
+        _settings.BashPath = BashPath ?? string.Empty;
+        _settings.AutoHotkeyPath = AutoHotkeyPath ?? string.Empty;
 
         SettingsManager.Save(_settings);
         ScriptLauncher.PythonPath = _settings.PythonPath;
         ScriptLauncher.UsePwsh = _settings.UsePwsh;
         ScriptCreator.ScriptsDirPath = _settings.ScriptsDirPath;
         ScriptCreator.EditorPath = _settings.ScriptEditorPath;
+        ScriptLauncher.NodePath = _settings.NodePath;
+        ScriptLauncher.BashPath = _settings.BashPath;
+        ScriptLauncher.AutoHotkeyPath = _settings.AutoHotkeyPath;
 
         SavedDbPath = _settings.DbFilePath;
         SavedIconDirPath = _settings.IconDirPath;
     }
 
-    private void BrowsePython()
+    private void BrowsePython() =>
+        PythonPath = BrowseExecutable("Select python.exe",
+            "Python interpreter (python.exe)|python.exe|Executables (*.exe)|*.exe", "python.exe", PythonPath);
+
+    private void BrowseNode() =>
+        NodePath = BrowseExecutable("Select node.exe",
+            "Node.js (node.exe)|node.exe|Executables (*.exe)|*.exe", "node.exe", NodePath);
+
+    private void BrowseBash() =>
+        BashPath = BrowseExecutable("Select bash.exe (e.g. Git Bash)",
+            "Bash (bash.exe)|bash.exe|Executables (*.exe)|*.exe", "bash.exe", BashPath);
+
+    private void BrowseAutoHotkey() =>
+        AutoHotkeyPath = BrowseExecutable("Select the AutoHotkey executable",
+            "AutoHotkey (AutoHotkey*.exe)|AutoHotkey*.exe|Executables (*.exe)|*.exe", "", AutoHotkeyPath);
+
+    /// <summary>
+    /// Shows a file picker for an interpreter executable, starting in the folder of
+    /// <paramref name="current"/>. Returns the chosen file, or <paramref name="current"/>
+    /// unchanged when the dialog is cancelled.
+    /// </summary>
+    private static string BrowseExecutable(string title, string filter, string fileName, string current)
     {
         try
         {
             using var dlg = new OpenFileDialog
             {
-                Title = "Select python.exe",
-                Filter = "Python interpreter (python.exe)|python.exe|Executables (*.exe)|*.exe",
-                FileName = "python.exe"
+                Title = title,
+                Filter = filter,
+                FileName = fileName
             };
 
-            if (!string.IsNullOrWhiteSpace(PythonPath))
+            if (!string.IsNullOrWhiteSpace(current))
             {
-                var dir = Directory.Exists(PythonPath) ? PythonPath : Path.GetDirectoryName(PythonPath);
+                var dir = Directory.Exists(current) ? current : Path.GetDirectoryName(current);
                 if (!string.IsNullOrEmpty(dir) && Directory.Exists(dir))
                     dlg.InitialDirectory = dir;
             }
 
             if (dlg.ShowDialog() == DialogResult.OK)
-                PythonPath = dlg.FileName;
+                return dlg.FileName;
         }
         catch { }
+
+        return current;
     }
 
     private void BrowseScriptsFolder()
