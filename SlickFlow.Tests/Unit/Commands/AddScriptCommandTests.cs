@@ -174,4 +174,151 @@ public class ScriptCreatorTests
         ScriptCreator.GetScriptPath(@"C:\s", "a:b", ScriptLanguage.Python)
             .Should().Be(@"C:\s\ab.py");
     }
+
+    [Theory]
+    [InlineData("../../../test", "test")]
+    [InlineData(@"..\..\evil", "evil")]
+    [InlineData("C:evil", "Cevil")]
+    [InlineData("test/name", "testname")]
+    public void PathTraversal_StaysInsideScriptsFolder(string name, string expectedBase)
+    {
+        var path = ScriptCreator.GetScriptPath(@"C:\s", name, ScriptLanguage.PowerShell);
+        path.Should().Be($@"C:\s\{expectedBase}.ps1");
+        Path.GetDirectoryName(path).Should().Be(@"C:\s");
+    }
+
+    [Fact]
+    public void CheckName_PlainName_HasNoNote()
+    {
+        var result = ScriptCreator.CheckName("backup");
+        result.IsValid.Should().BeTrue();
+        result.BaseName.Should().Be("backup");
+        result.ChangeNote.Should().BeNull();
+    }
+
+    [Fact]
+    public void CheckName_RemovedCharacters_AreReported()
+    {
+        var result = ScriptCreator.CheckName("a/b:c");
+        result.BaseName.Should().Be("abc");
+        result.ChangeNote.Should().Be("removed / : (not allowed in file names)");
+    }
+
+    [Fact]
+    public void CheckName_TrimmedDots_AreReported()
+    {
+        var result = ScriptCreator.CheckName("../x");
+        result.BaseName.Should().Be("x");
+        result.ChangeNote.Should().Be("removed /, trimmed dots at the ends (not allowed in file names)");
+    }
+
+    [Theory]
+    [InlineData("..")]
+    [InlineData("/")]
+    [InlineData("::")]
+    public void CheckName_NothingUsable_IsRejected(string name)
+    {
+        var result = ScriptCreator.CheckName(name);
+        result.IsValid.Should().BeFalse();
+        result.Error.Should().Contain("no characters");
+        FluentActions.Invoking(() => ScriptCreator.GetScriptPath(@"C:\s", name, ScriptLanguage.Python))
+            .Should().Throw<ArgumentException>();
+    }
+
+    [Theory]
+    [InlineData("con")]
+    [InlineData("NUL")]
+    [InlineData("com1")]
+    [InlineData("Lpt9")]
+    [InlineData("aux.backup")]
+    public void CheckName_ReservedDeviceName_IsRejected(string name)
+    {
+        var result = ScriptCreator.CheckName(name);
+        result.IsValid.Should().BeFalse();
+        result.Error.Should().Contain("reserves for devices");
+    }
+
+    [Theory]
+    [InlineData("console")]
+    [InlineData("com10")]
+    [InlineData("nullable")]
+    public void CheckName_NamesThatOnlyStartLikeDevices_AreAllowed(string name)
+    {
+        ScriptCreator.CheckName(name).IsValid.Should().BeTrue();
+    }
+}
+
+public class AddScriptNameTests : IDisposable
+{
+    private readonly Mock<IItemRepository> _mockRepo = new();
+    private readonly string _scriptsDir;
+    private readonly AddCommandHandler _handler;
+
+    public AddScriptNameTests()
+    {
+        _scriptsDir = Path.Combine(Path.GetTempPath(), "SlickFlowScriptNameTests_" + Guid.NewGuid());
+        _mockRepo.Setup(r => r.GetAllItems()).Returns(new List<Item>());
+        var validator = new ItemValidator(_mockRepo.Object, "icon.ico");
+        _handler = new AddCommandHandler(_mockRepo.Object, validator, "icon.ico",
+            null, () => _scriptsDir, _ => { });
+    }
+
+    public void Dispose()
+    {
+        if (Directory.Exists(_scriptsDir))
+            Directory.Delete(_scriptsDir, true);
+    }
+
+    [Fact]
+    public void Subtitle_ShowsCleanedFileNameAndWhatChanged()
+    {
+        var ps = _handler.Handle(new[] { "../../test", "script", "power" }).Single();
+        ps.SubTitle.Should().StartWith("Create test.ps1 and add item: ../../test");
+        ps.SubTitle.Should().Contain("removed /");
+        ps.SubTitle.Should().NotContain("../../test.ps1");
+    }
+
+    [Fact]
+    public void Subtitle_PlainName_HasNoNote()
+    {
+        var ps = _handler.Handle(new[] { "backup", "script", "power" }).Single();
+        ps.SubTitle.Should().Be("Create backup.ps1 and add item: backup");
+    }
+
+    [Fact]
+    public void Subtitle_ExistingFile_SaysItIsOpened()
+    {
+        Directory.CreateDirectory(_scriptsDir);
+        File.WriteAllText(Path.Combine(_scriptsDir, "ab.ps1"), "");
+
+        var ps = _handler.Handle(new[] { "a/b", "script", "power" }).Single();
+        ps.SubTitle.Should().StartWith("Open existing ab.ps1 and add item: a/b");
+    }
+
+    [Fact]
+    public void UnusableName_AtCreateStep_ShowsErrorAndUsage_NoCreateOption()
+    {
+        var results = _handler.Handle(new[] { "con" });
+        results.Select(r => r.Title).Should().Contain("Can't create a script with this name");
+        results.Should().Contain(r => r.Title.Contains("Usage"));
+        results.Should().NotContain(r => r.Title == "Create script file");
+    }
+
+    [Fact]
+    public void UnusableName_AtTypeStep_ShowsOnlyError()
+    {
+        var results = _handler.Handle(new[] { "..", "script" });
+        results.Should().ContainSingle().Which.Title.Should().Be("Can't create a script with this name");
+        results[0].Action.Should().BeNull();
+    }
+
+    [Fact]
+    public void UnusableFirstAlias_IsWhatMatters()
+    {
+        // The file is named after the first alias only.
+        _handler.Handle(new[] { "nul|backup", "script" })
+            .Should().ContainSingle().Which.Title.Should().Be("Can't create a script with this name");
+        _handler.Handle(new[] { "backup|nul", "script" })
+            .Should().HaveCount(ScriptCreator.Languages.Count);
+    }
 }

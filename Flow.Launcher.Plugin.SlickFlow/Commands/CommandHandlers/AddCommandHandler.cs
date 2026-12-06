@@ -1,3 +1,4 @@
+using System.IO;
 using Flow.Launcher.Plugin.SlickFlow.Items;
 using Flow.Launcher.Plugin.SlickFlow.Items.Abstract;
 using Flow.Launcher.Plugin.SlickFlow.items;
@@ -139,6 +140,11 @@ public class AddCommandHandler : ICommandHandler
         if (validationResults.Any())
             return validationResults;
 
+        // An alias that can't be a file name can still be added with a target, so keep the usage hint.
+        var nameCheck = ScriptCreator.CheckName(FirstAlias(rawAliases));
+        if (!nameCheck.IsValid)
+            return new List<Result> { InvalidScriptNameResult(nameCheck), UsageResult() };
+
         return new List<Result>
         {
             new()
@@ -164,11 +170,12 @@ public class AddCommandHandler : ICommandHandler
         if (validationResults.Any())
             return validationResults;
 
-        // The file is named after the first alias as typed (aliases themselves are lower-cased).
-        var scriptName = rawAliases.Split('|', StringSplitOptions.RemoveEmptyEntries)
-            .Select(a => a.Trim())
-            .First(a => a.Length > 0);
+        var scriptName = FirstAlias(rawAliases);
+        var nameCheck = ScriptCreator.CheckName(scriptName);
+        if (!nameCheck.IsValid)
+            return new List<Result> { InvalidScriptNameResult(nameCheck) };
 
+        var scriptsDir = _scriptsDir();
         var results = new List<Result>();
         var score = int.MaxValue - 1000;
 
@@ -178,18 +185,25 @@ public class AddCommandHandler : ICommandHandler
             if (!ScriptCreator.Matches(language, filter))
                 continue;
 
-            var fileName = scriptName + ScriptCreator.Extension(language);
+            var fileName = nameCheck.BaseName + ScriptCreator.Extension(language);
+            var exists = !string.IsNullOrWhiteSpace(scriptsDir) && File.Exists(Path.Combine(scriptsDir, fileName));
+            var subTitle = exists
+                ? $"Open existing {fileName} and add item: {string.Join(", ", aliases)}"
+                : $"Create {fileName} and add item: {string.Join(", ", aliases)}";
+            if (nameCheck.ChangeNote != null)
+                subTitle += $" · {nameCheck.ChangeNote}";
+
             results.Add(new Result
             {
                 Title = $"{displayName} script",
-                SubTitle = $"Create {fileName} and add item: {string.Join(", ", aliases)}",
+                SubTitle = subTitle,
                 Score = score--,
                 IcoPath = _slickFlowIcon,
                 Action = _ =>
                 {
                     try
                     {
-                        var path = ScriptCreator.CreateScriptFile(_scriptsDir(), scriptName, language);
+                        var path = ScriptCreator.CreateScriptFile(scriptsDir, scriptName, language);
                         _itemRepo.AddItem(new Item
                         {
                             FileName = path,
@@ -219,6 +233,20 @@ public class AddCommandHandler : ICommandHandler
 
         return results;
     }
+
+    /// <summary>The first alias as typed; scripts are named after it (stored aliases are lower-cased).</summary>
+    private static string FirstAlias(string rawAliases) =>
+        rawAliases.Split('|', StringSplitOptions.RemoveEmptyEntries)
+            .Select(a => a.Trim())
+            .FirstOrDefault(a => a.Length > 0) ?? string.Empty;
+
+    private Result InvalidScriptNameResult(ScriptCreator.ScriptFileName nameCheck) => new()
+    {
+        Title = "Can't create a script with this name",
+        SubTitle = $"{nameCheck.Error} Use a different first alias.",
+        Score = int.MaxValue - 1000,
+        IcoPath = _slickFlowIcon
+    };
 
     private static string QuoteIfNeeded(string value) =>
         value.Contains(' ') ? $"\"{value}\"" : value;

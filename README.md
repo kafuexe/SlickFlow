@@ -145,7 +145,7 @@ add aliasOne|anotherAlias
 2. Pick a script type: **PowerShell**, **Python**, **JavaScript (Node.js)**, **TypeScript (Node.js)**, **Bash** or **AutoHotkey**. Type part of the name or the extension to filter, e.g. `py`, `js`, `ts`, `sh` or `ahk`.
 3. SlickFlow creates `aliasOne.ps1` (or `.py`, `.js`, `.ts`, `.sh`, `.ahk`) in your scripts folder, adds an item for it with all the aliases, and opens the file in your script editor.
 
-New scripts start empty, except Bash scripts, which start with a `#!/usr/bin/env bash` line saved with Unix line endings (bash can't run Windows line endings). The file is named after the first alias as you typed it. If the file already exists it is reused, never overwritten. Set the scripts folder and the editor (Notepad by default, or e.g. VS Code's `Code.exe`) in the **Scripting** section of [settings](#settings-window).
+New scripts start empty, except Bash scripts, which start with a `#!/usr/bin/env bash` line saved with Unix line endings (bash can't run Windows line endings). The file is named after the first alias as you typed it. Characters Windows doesn't allow in file names (such as `/`, `\` and `:`) are removed, so the file always lands in the scripts folder; the result's subtitle shows the real file name and what was removed. Names that leave nothing usable (like `..`) or that Windows reserves (`con`, `nul`, `com1`, ...) are refused. If the file already exists it is reused, never overwritten, and the subtitle says *Open existing* instead of *Create*. Set the scripts folder and the editor (Notepad by default, or e.g. VS Code's `Code.exe`) in the **Scripting** section of [settings](#settings-window).
 
 ### Meta items: one alias, many launches
 

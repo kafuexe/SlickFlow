@@ -75,14 +75,71 @@ public static class ScriptCreator
     public static string InitialContent(ScriptLanguage language) =>
         language == ScriptLanguage.Bash ? "#!/usr/bin/env bash\n" : string.Empty;
 
+    /// <summary>The file name (without extension) a script name turns into.</summary>
+    /// <param name="BaseName">The cleaned name; empty when <paramref name="Error"/> is set.</param>
+    /// <param name="Error">Why no file can be created with this name, or null.</param>
+    /// <param name="ChangeNote">What cleaning changed, e.g. "removed / (not allowed in file names)", or null.</param>
+    public record ScriptFileName(string BaseName, string? Error, string? ChangeNote)
+    {
+        public bool IsValid => Error == null;
+    }
+
+    private static readonly HashSet<string> ReservedNames = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "CON", "PRN", "AUX", "NUL",
+        "COM1", "COM2", "COM3", "COM4", "COM5", "COM6", "COM7", "COM8", "COM9",
+        "LPT1", "LPT2", "LPT3", "LPT4", "LPT5", "LPT6", "LPT7", "LPT8", "LPT9",
+    };
+
+    /// <summary>
+    /// Cleans <paramref name="name"/> into a file name that stays inside the scripts
+    /// folder: characters Windows doesn't allow (including / \ and :) are removed and
+    /// dots and spaces are trimmed from the ends. Names that end up empty or are
+    /// reserved device names (CON, NUL, COM1...) are rejected.
+    /// </summary>
+    public static ScriptFileName CheckName(string name)
+    {
+        name ??= string.Empty;
+        var safe = FileNameSanitizer.MakeSafe(name);
+
+        if (safe.Length == 0)
+            return new ScriptFileName(string.Empty, $"'{name}' has no characters a file name can use.", null);
+
+        // Older Windows treats "con.anything" as the CON device too, so check the part before the first dot.
+        var stem = safe.Split('.')[0].Trim();
+        if (ReservedNames.Contains(stem))
+            return new ScriptFileName(string.Empty, $"'{stem}' is a name Windows reserves for devices.", null);
+
+        string? note = null;
+        if (safe != name.Trim())
+        {
+            var invalid = Path.GetInvalidFileNameChars();
+            var removed = name.Where(c => Array.IndexOf(invalid, c) >= 0).Distinct().ToList();
+            var parts = new List<string>();
+            if (removed.Count > 0)
+                parts.Add($"removed {string.Join(" ", removed.Select(Describe))}");
+
+            var withoutInvalid = new string(name.Where(c => Array.IndexOf(invalid, c) < 0).ToArray()).Trim();
+            if (withoutInvalid != safe)
+                parts.Add("trimmed dots at the ends");
+
+            note = $"{string.Join(", ", parts)} (not allowed in file names)";
+        }
+
+        return new ScriptFileName(safe, null, note);
+    }
+
+    private static string Describe(char c) => char.IsControl(c) ? $"U+{(int)c:X4}" : c.ToString();
+
     /// <summary>Full path the script for <paramref name="name"/> would be saved at.</summary>
+    /// <exception cref="ArgumentException">The name can't be used as a file name.</exception>
     public static string GetScriptPath(string scriptsDir, string name, ScriptLanguage language)
     {
-        var safeName = FileNameSanitizer.MakeSafe(name);
-        if (safeName.Length == 0)
-            throw new ArgumentException($"'{name}' can't be used as a file name.", nameof(name));
+        var checkedName = CheckName(name);
+        if (!checkedName.IsValid)
+            throw new ArgumentException(checkedName.Error, nameof(name));
 
-        return Path.Combine(scriptsDir, safeName + Extension(language));
+        return Path.Combine(scriptsDir, checkedName.BaseName + Extension(language));
     }
 
     /// <summary>
