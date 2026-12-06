@@ -9,6 +9,10 @@ public enum ScriptLanguage
 {
     PowerShell,
     Python,
+    JavaScript,
+    TypeScript,
+    Bash,
+    AutoHotkey,
 }
 
 /// <summary>
@@ -26,12 +30,16 @@ public static class ScriptCreator
     public static string EditorPath { get; set; } = string.Empty;
 
     public static IReadOnlyList<ScriptLanguage> Languages { get; } =
-        new[] { ScriptLanguage.PowerShell, ScriptLanguage.Python };
+        Enum.GetValues<ScriptLanguage>();
 
     public static string Extension(ScriptLanguage language) => language switch
     {
         ScriptLanguage.PowerShell => ".ps1",
         ScriptLanguage.Python => ".py",
+        ScriptLanguage.JavaScript => ".js",
+        ScriptLanguage.TypeScript => ".ts",
+        ScriptLanguage.Bash => ".sh",
+        ScriptLanguage.AutoHotkey => ".ahk",
         _ => throw new ArgumentOutOfRangeException(nameof(language)),
     };
 
@@ -39,8 +47,33 @@ public static class ScriptCreator
     {
         ScriptLanguage.PowerShell => "PowerShell",
         ScriptLanguage.Python => "Python",
+        ScriptLanguage.JavaScript => "JavaScript (Node.js)",
+        ScriptLanguage.TypeScript => "TypeScript (Node.js)",
+        ScriptLanguage.Bash => "Bash",
+        ScriptLanguage.AutoHotkey => "AutoHotkey",
         _ => language.ToString(),
     };
+
+    /// <summary>
+    /// True when <paramref name="filter"/> is the start of the language's name or its
+    /// extension, so "py", "power", "js", "ts", "sh" and "ahk" all work.
+    /// </summary>
+    public static bool Matches(ScriptLanguage language, string filter)
+    {
+        if (string.IsNullOrWhiteSpace(filter))
+            return true;
+
+        filter = filter.Trim().TrimStart('.');
+        return DisplayName(language).StartsWith(filter, StringComparison.OrdinalIgnoreCase)
+            || Extension(language).TrimStart('.').StartsWith(filter, StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>
+    /// What a new script starts with. Bash gets a shebang with a Unix line ending so
+    /// editors keep LF endings; bash fails on CRLF. The others start empty.
+    /// </summary>
+    public static string InitialContent(ScriptLanguage language) =>
+        language == ScriptLanguage.Bash ? "#!/usr/bin/env bash\n" : string.Empty;
 
     /// <summary>Full path the script for <paramref name="name"/> would be saved at.</summary>
     public static string GetScriptPath(string scriptsDir, string name, ScriptLanguage language)
@@ -64,7 +97,7 @@ public static class ScriptCreator
         Directory.CreateDirectory(scriptsDir);
         var path = GetScriptPath(scriptsDir, name, language);
         if (!File.Exists(path))
-            File.WriteAllText(path, string.Empty);
+            File.WriteAllText(path, InitialContent(language));
 
         return path;
     }

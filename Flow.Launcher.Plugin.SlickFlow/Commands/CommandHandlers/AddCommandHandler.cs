@@ -144,7 +144,7 @@ public class AddCommandHandler : ICommandHandler
             new()
             {
                 Title = "Create script file",
-                SubTitle = $"New PowerShell or Python script for: {string.Join(", ", aliases)}",
+                SubTitle = $"New PowerShell, Python, JavaScript, TypeScript, Bash or AutoHotkey script for: {string.Join(", ", aliases)}",
                 Score = int.MaxValue - 1000,
                 IcoPath = _slickFlowIcon,
                 Action = _ =>
@@ -175,7 +175,7 @@ public class AddCommandHandler : ICommandHandler
         foreach (var language in ScriptCreator.Languages)
         {
             var displayName = ScriptCreator.DisplayName(language);
-            if (filter.Length > 0 && !displayName.StartsWith(filter, StringComparison.OrdinalIgnoreCase))
+            if (!ScriptCreator.Matches(language, filter))
                 continue;
 
             var fileName = scriptName + ScriptCreator.Extension(language);
@@ -211,7 +211,7 @@ public class AddCommandHandler : ICommandHandler
         {
             results.Add(new Result
             {
-                Title = "Select a script type: PowerShell or Python",
+                Title = "Select a script type: PowerShell, Python, JavaScript, TypeScript, Bash or AutoHotkey",
                 Score = int.MaxValue - 1000,
                 IcoPath = _slickFlowIcon
             });

@@ -44,10 +44,51 @@ public class AddScriptCommandTests : IDisposable
     }
 
     [Fact]
-    public void ScriptStep_ListsPowerShellAndPython()
+    public void ScriptStep_ListsAllLanguages()
     {
         var results = _handler.Handle(new[] { "aliasOne", "script" });
-        results.Select(r => r.Title).Should().Equal("PowerShell script", "Python script");
+        results.Select(r => r.Title).Should().Equal(
+            "PowerShell script", "Python script", "JavaScript (Node.js) script",
+            "TypeScript (Node.js) script", "Bash script", "AutoHotkey script");
+    }
+
+    [Theory]
+    [InlineData("js", "JavaScript (Node.js) script")]
+    [InlineData("ts", "TypeScript (Node.js) script")]
+    [InlineData("type", "TypeScript (Node.js) script")]
+    [InlineData("sh", "Bash script")]
+    [InlineData("bash", "Bash script")]
+    [InlineData("ahk", "AutoHotkey script")]
+    [InlineData("auto", "AutoHotkey script")]
+    [InlineData("ps1", "PowerShell script")]
+    public void ScriptStep_FiltersByNameOrExtension(string filter, string expected)
+    {
+        var results = _handler.Handle(new[] { "aliasOne", "script", filter });
+        results.Select(r => r.Title).Should().Equal(expected);
+    }
+
+    [Theory]
+    [InlineData("JavaScript (Node.js) script", "tool.js")]
+    [InlineData("TypeScript (Node.js) script", "tool.ts")]
+    [InlineData("Bash script", "tool.sh")]
+    [InlineData("AutoHotkey script", "tool.ahk")]
+    public void PickingNewLanguage_CreatesFileWithItsExtension(string title, string fileName)
+    {
+        _handler.Handle(new[] { "tool", "script" })
+            .Single(r => r.Title == title)
+            .Action(new ActionContext());
+
+        var expected = Path.Combine(_scriptsDir, fileName);
+        File.Exists(expected).Should().BeTrue();
+        _opened.Should().Equal(expected);
+        _mockRepo.Verify(r => r.AddItem(It.Is<Item>(i => i.FileName == expected)), Times.Once);
+    }
+
+    [Fact]
+    public void BashScript_StartsWithShebangAndUnixLineEnding()
+    {
+        _handler.Handle(new[] { "tool", "script", "bash" }).Single().Action(new ActionContext());
+        File.ReadAllText(Path.Combine(_scriptsDir, "tool.sh")).Should().Be("#!/usr/bin/env bash\n");
     }
 
     [Fact]

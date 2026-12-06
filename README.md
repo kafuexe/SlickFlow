@@ -142,10 +142,10 @@ add aliasOne|anotherAlias
 ```
 
 1. Pick **Create script file**. The bar changes to `add aliasOne|anotherAlias script`.
-2. Pick **PowerShell script** or **Python script** (type `py` or `power` to filter).
-3. SlickFlow creates `aliasOne.ps1` (or `.py`) in your scripts folder, adds an item for it with all the aliases, and opens the file in your script editor.
+2. Pick a script type: **PowerShell**, **Python**, **JavaScript (Node.js)**, **TypeScript (Node.js)**, **Bash** or **AutoHotkey**. Type part of the name or the extension to filter, e.g. `py`, `js`, `ts`, `sh` or `ahk`.
+3. SlickFlow creates `aliasOne.ps1` (or `.py`, `.js`, `.ts`, `.sh`, `.ahk`) in your scripts folder, adds an item for it with all the aliases, and opens the file in your script editor.
 
-The file is named after the first alias as you typed it. If the file already exists it is reused, never overwritten. Set the scripts folder and the editor (Notepad by default, or e.g. VS Code's `Code.exe`) in the **Scripting** section of [settings](#settings-window).
+New scripts start empty, except Bash scripts, which start with a `#!/usr/bin/env bash` line saved with Unix line endings (bash can't run Windows line endings). The file is named after the first alias as you typed it. If the file already exists it is reused, never overwritten. Set the scripts folder and the editor (Notepad by default, or e.g. VS Code's `Code.exe`) in the **Scripting** section of [settings](#settings-window).
 
 ### Meta items: one alias, many launches
 
