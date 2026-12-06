@@ -126,6 +126,123 @@ public class ScriptLauncherTests : IDisposable
 
     #endregion
 
+    #region Node.js
+
+    [Theory]
+    [InlineData(@"C:\s\app.js")]
+    [InlineData(@"C:\s\app.MJS")]
+    [InlineData(@"C:\s\app.cjs")]
+    public void Resolve_Js_RunsThroughNodeOnPath(string script)
+    {
+        var target = ScriptLauncher.Resolve(script, "--port 80", null, findExecutable: Installed("node.exe"));
+
+        target.FileName.Should().Be(@"C:\bin\node.exe");
+        target.Arguments.Should().Be($"\"{script}\" --port 80");
+        target.IsScript.Should().BeTrue();
+    }
+
+    [Fact]
+    public void Resolve_Js_ConfiguredFolderWinsOverDetection()
+    {
+        var nodeExe = Path.Combine(_pythonDir, "node.exe");
+        File.WriteAllText(nodeExe, "");
+
+        var target = ScriptLauncher.Resolve(
+            @"C:\s\app.js", "", null, findExecutable: Installed("node.exe"), nodePath: _pythonDir);
+
+        target.FileName.Should().Be(nodeExe);
+    }
+
+    [Fact]
+    public void Resolve_Js_InvalidConfiguredPath_FallsBackToDetection()
+    {
+        var target = ScriptLauncher.Resolve(
+            @"C:\s\app.js", "", null, findExecutable: Installed("node.exe"), nodePath: @"C:\does\not\exist");
+
+        target.FileName.Should().Be(@"C:\bin\node.exe");
+    }
+
+    [Fact]
+    public void Resolve_Js_NodeNotInstalled_LeavesTargetUnchanged()
+    {
+        var target = ScriptLauncher.Resolve(@"C:\s\app.js", "a", null, findExecutable: NothingInstalled);
+
+        target.Should().Be(new ScriptLauncher.LaunchTarget(@"C:\s\app.js", "a", false));
+    }
+
+    #endregion
+
+    #region TypeScript, Bash, AutoHotkey
+
+    [Theory]
+    [InlineData(@"C:\s\app.ts")]
+    [InlineData(@"C:\s\app.mts")]
+    [InlineData(@"C:\s\app.cts")]
+    public void Resolve_Ts_RunsThroughNode(string script)
+    {
+        var target = ScriptLauncher.Resolve(script, "x", null, findExecutable: Installed("node.exe"));
+
+        target.FileName.Should().Be(@"C:\bin\node.exe");
+        target.Arguments.Should().Be($"\"{script}\" x");
+        target.IsScript.Should().BeTrue();
+    }
+
+    [Theory]
+    [InlineData(@"C:\s\my tool.sh")]
+    [InlineData(@"C:\s\my tool.bash")]
+    public void Resolve_Sh_RunsThroughBashWithForwardSlashPath(string script)
+    {
+        var target = ScriptLauncher.Resolve(script, "-v", null, findExecutable: Installed("bash.exe"));
+
+        target.FileName.Should().Be(@"C:\bin\bash.exe");
+        target.Arguments.Should().Be($"\"{script.Replace('\\', '/')}\" -v");
+        target.IsScript.Should().BeTrue();
+    }
+
+    [Fact]
+    public void Resolve_Sh_ConfiguredBashWinsOverDetection()
+    {
+        var bashExe = Path.Combine(_pythonDir, "bash.exe");
+        File.WriteAllText(bashExe, "");
+
+        var target = ScriptLauncher.Resolve(
+            @"C:\s\a.sh", "", null, findExecutable: Installed("bash.exe"), bashPath: _pythonDir);
+
+        target.FileName.Should().Be(bashExe);
+    }
+
+    [Fact]
+    public void Resolve_Sh_BashNotInstalled_LeavesTargetUnchanged()
+    {
+        var target = ScriptLauncher.Resolve(@"C:\s\a.sh", "a", null, findExecutable: NothingInstalled);
+
+        target.Should().Be(new ScriptLauncher.LaunchTarget(@"C:\s\a.sh", "a", false));
+    }
+
+    [Fact]
+    public void Resolve_Ahk_NotConfigured_UsesFileAssociation()
+    {
+        // Even when AutoHotkey is on PATH: the association's launcher picks v1/v2 per script.
+        var target = ScriptLauncher.Resolve(@"C:\s\keys.ahk", "a", null, findExecutable: Installed("AutoHotkey64.exe"));
+
+        target.Should().Be(new ScriptLauncher.LaunchTarget(@"C:\s\keys.ahk", "a", false));
+    }
+
+    [Fact]
+    public void Resolve_Ahk_ConfiguredFolder_FindsAutoHotkeyExe()
+    {
+        var ahkExe = Path.Combine(_pythonDir, "AutoHotkey64.exe");
+        File.WriteAllText(ahkExe, "");
+
+        var target = ScriptLauncher.Resolve(@"C:\s\keys.ahk", "a", null, autoHotkeyPath: _pythonDir);
+
+        target.FileName.Should().Be(ahkExe);
+        target.Arguments.Should().Be("\"C:\\s\\keys.ahk\" a");
+        target.IsScript.Should().BeTrue();
+    }
+
+    #endregion
+
     #region Python auto-detection
 
     [Fact]

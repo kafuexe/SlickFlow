@@ -10,6 +10,9 @@ public class Settings
   public string IconDirPath { get; set; } = string.Empty;
   public string PythonPath { get; set; } = string.Empty;
   public bool UsePwsh { get; set; } = false;
+  public string NodePath { get; set; } = string.Empty;
+  public string BashPath { get; set; } = string.Empty;
+  public string AutoHotkeyPath { get; set; } = string.Empty;
 
 }
 
