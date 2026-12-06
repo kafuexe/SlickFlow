@@ -66,80 +66,85 @@
                     Command="{Binding BrowseIconFolderCommand}" />
         </Grid>
 
-        <!-- Scripting: interpreter paths, collapsed by default to keep the panel short -->
-        <Expander Grid.Row="4" Grid.Column="0"
-                  Header="Scripting"
-                  Margin="0,6,0,0"
-                  IsExpanded="False"
-                  ToolTip="Which programs run script targets. Empty paths are auto-detected.">
-            <StackPanel Margin="12,2,0,0">
-                <TextBlock Text="Python (python.exe or install folder; empty = auto-detect):" Margin="0,2,0,0" TextWrapping="Wrap" />
-                <Grid Margin="0,4,0,0">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-                    <TextBox Grid.Column="0" VerticalAlignment="Center" Text="{Binding PythonPath}" />
-                    <Button Grid.Column="1" Content="Browse" Margin="6,0,0,0" Command="{Binding BrowsePythonCommand}" />
-                </Grid>
+        <!-- Scripting: interpreter paths, collapsed by default to keep the panel short.
+             The lines above and below mark it as a section even while it's collapsed. -->
+        <Border Grid.Row="4" Grid.Column="0"
+                Margin="0,8,0,2"
+                Padding="0,4"
+                BorderBrush="Gray"
+                BorderThickness="0,1,0,1">
+            <Expander Header="Scripting"
+                      IsExpanded="False"
+                      ToolTip="Which programs run script targets. Empty paths are auto-detected.">
+                <StackPanel Margin="12,2,0,0">
+                    <TextBlock Text="Python (python.exe or install folder; empty = auto-detect):" Margin="0,2,0,0" TextWrapping="Wrap" />
+                    <Grid Margin="0,4,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBox Grid.Column="0" VerticalAlignment="Center" Text="{Binding PythonPath}" />
+                        <Button Grid.Column="1" Content="Browse" Margin="6,0,0,0" Command="{Binding BrowsePythonCommand}" />
+                    </Grid>
 
-                <CheckBox Margin="0,6,0,0"
-                          Content="Run .ps1 scripts with PowerShell 7 (pwsh)"
-                          ToolTip="Falls back to Windows PowerShell when pwsh isn't installed."
-                          IsChecked="{Binding UsePwsh}" />
+                    <CheckBox Margin="0,6,0,0"
+                              Content="Run .ps1 scripts with PowerShell 7 (pwsh)"
+                              ToolTip="Falls back to Windows PowerShell when pwsh isn't installed."
+                              IsChecked="{Binding UsePwsh}" />
 
-                <TextBlock Text="Node.js for .js / .ts (node.exe or install folder; empty = auto-detect):" Margin="0,6,0,0" TextWrapping="Wrap" />
-                <Grid Margin="0,4,0,0">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-                    <TextBox Grid.Column="0" VerticalAlignment="Center" Text="{Binding NodePath}" />
-                    <Button Grid.Column="1" Content="Browse" Margin="6,0,0,0" Command="{Binding BrowseNodeCommand}" />
-                </Grid>
+                    <TextBlock Text="Node.js for .js / .ts (node.exe or install folder; empty = auto-detect):" Margin="0,6,0,0" TextWrapping="Wrap" />
+                    <Grid Margin="0,4,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBox Grid.Column="0" VerticalAlignment="Center" Text="{Binding NodePath}" />
+                        <Button Grid.Column="1" Content="Browse" Margin="6,0,0,0" Command="{Binding BrowseNodeCommand}" />
+                    </Grid>
 
-                <TextBlock Text="Bash for .sh / .bash (bash.exe; empty = Git Bash):" Margin="0,6,0,0" TextWrapping="Wrap" />
-                <Grid Margin="0,4,0,0">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-                    <TextBox Grid.Column="0" VerticalAlignment="Center" Text="{Binding BashPath}" />
-                    <Button Grid.Column="1" Content="Browse" Margin="6,0,0,0" Command="{Binding BrowseBashCommand}" />
-                </Grid>
+                    <TextBlock Text="Bash for .sh / .bash (bash.exe; empty = Git Bash):" Margin="0,6,0,0" TextWrapping="Wrap" />
+                    <Grid Margin="0,4,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBox Grid.Column="0" VerticalAlignment="Center" Text="{Binding BashPath}" />
+                        <Button Grid.Column="1" Content="Browse" Margin="6,0,0,0" Command="{Binding BrowseBashCommand}" />
+                    </Grid>
 
-                <TextBlock Text="AutoHotkey for .ahk (empty = Windows default):" Margin="0,6,0,0" TextWrapping="Wrap" />
-                <Grid Margin="0,4,0,0">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-                    <TextBox Grid.Column="0" VerticalAlignment="Center" Text="{Binding AutoHotkeyPath}" />
-                    <Button Grid.Column="1" Content="Browse" Margin="6,0,0,0" Command="{Binding BrowseAutoHotkeyCommand}" />
-                </Grid>
+                    <TextBlock Text="AutoHotkey for .ahk (empty = Windows default):" Margin="0,6,0,0" TextWrapping="Wrap" />
+                    <Grid Margin="0,4,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBox Grid.Column="0" VerticalAlignment="Center" Text="{Binding AutoHotkeyPath}" />
+                        <Button Grid.Column="1" Content="Browse" Margin="6,0,0,0" Command="{Binding BrowseAutoHotkeyCommand}" />
+                    </Grid>
 
-                <TextBlock Text="Scripts folder (where &quot;add &lt;alias&gt; script&quot; saves new scripts):" Margin="0,6,0,0" TextWrapping="Wrap" />
-                <Grid Margin="0,4,0,0">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-                    <TextBox Grid.Column="0" VerticalAlignment="Center" Text="{Binding ScriptsDirPath}" />
-                    <Button Grid.Column="1" Content="Browse" Margin="6,0,0,0" Command="{Binding BrowseScriptsFolderCommand}" />
-                </Grid>
+                    <TextBlock Text="Scripts folder (where &quot;add &lt;alias&gt; script&quot; saves new scripts):" Margin="0,6,0,0" TextWrapping="Wrap" />
+                    <Grid Margin="0,4,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBox Grid.Column="0" VerticalAlignment="Center" Text="{Binding ScriptsDirPath}" />
+                        <Button Grid.Column="1" Content="Browse" Margin="6,0,0,0" Command="{Binding BrowseScriptsFolderCommand}" />
+                    </Grid>
 
-                <TextBlock Text="Script editor new scripts open in (empty = Notepad):" Margin="0,6,0,0" TextWrapping="Wrap" />
-                <Grid Margin="0,4,0,0">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-                    <TextBox Grid.Column="0" VerticalAlignment="Center" Text="{Binding ScriptEditorPath}"
-                             ToolTip="An editor's .exe, e.g. Code.exe for VS Code." />
-                    <Button Grid.Column="1" Content="Browse" Margin="6,0,0,0" Command="{Binding BrowseScriptEditorCommand}" />
-                </Grid>
-            </StackPanel>
-        </Expander>
+                    <TextBlock Text="Script editor new scripts open in (empty = Notepad):" Margin="0,6,0,0" TextWrapping="Wrap" />
+                    <Grid Margin="0,4,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBox Grid.Column="0" VerticalAlignment="Center" Text="{Binding ScriptEditorPath}"
+                                 ToolTip="An editor's .exe, e.g. Code.exe for VS Code." />
+                        <Button Grid.Column="1" Content="Browse" Margin="6,0,0,0" Command="{Binding BrowseScriptEditorCommand}" />
+                    </Grid>
+                </StackPanel>
+            </Expander>
+        </Border>
 
         <!-- Action Buttons -->
         <StackPanel Grid.Row="5" Grid.Column="0" Orientation="Horizontal" Margin="0,6,0,0">
