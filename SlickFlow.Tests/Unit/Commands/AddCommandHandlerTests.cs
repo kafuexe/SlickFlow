@@ -21,11 +21,37 @@ public class AddCommandHandlerTests
     }
 
     [Fact]
-    public void Handle_TooFewArgs_ReturnsUsage()
+    public void Handle_NoArgs_ReturnsUsage()
     {
-        var results = _handler.Handle(new[] { "np" });
+        var results = _handler.Handle(Array.Empty<string>());
         results.Should().HaveCount(1);
         results[0].Title.Should().Contain("Usage");
+    }
+
+    [Fact]
+    public void Handle_AliasOnly_ShowsUsageFirstThenCreateScript()
+    {
+        var titles = _handler.Handle(new[] { "np" })
+            .OrderByDescending(r => r.Score)
+            .Select(r => r.Title)
+            .ToList();
+
+        titles.Should().HaveCount(2);
+        titles[0].Should().StartWith("Usage");
+        titles[1].Should().Be("Create script file");
+    }
+
+    [Fact]
+    public void Handle_AliasThatCantBeAFileName_StillShowsUsageFirst()
+    {
+        var titles = _handler.Handle(new[] { "con" })
+            .OrderByDescending(r => r.Score)
+            .Select(r => r.Title)
+            .ToList();
+
+        titles.Should().HaveCount(2);
+        titles[0].Should().StartWith("Usage");
+        titles[1].Should().Be("Can't create a script with this name");
     }
 
     [Fact]

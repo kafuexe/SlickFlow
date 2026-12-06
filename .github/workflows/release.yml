@@ -4,6 +4,10 @@ on:
   release:
     types: [published]
 
+# Attaching the zip to the release needs write access to the repository contents.
+permissions:
+  contents: write
+
 jobs:
   build-and-upload:
     runs-on: windows-latest
@@ -27,14 +31,34 @@ jobs:
       - name: Publish
         run: dotnet publish Flow.Launcher.Plugin.SlickFlow -c Release -r win-x64 --no-self-contained
 
+      # Zip only the files the plugin ships with, the same set earlier releases were
+      # uploaded with by hand. Flow Launcher provides Flow.Launcher.Plugin.dll itself, and
+      # the other DLLs and .deps.json/.xml files in the publish folder were never shipped.
       - name: Create release zip
         shell: pwsh
         run: |
           $publishDir = "Flow.Launcher.Plugin.SlickFlow/bin/Release/win-x64/publish"
-          $zipPath = "Flow.Launcher.Plugin.SlickFlow.zip"
-          Compress-Archive -Path "$publishDir/*" -DestinationPath $zipPath -Force
+          $files = @(
+            "Flow.Launcher.Plugin.SlickFlow.dll",
+            "plugin.json",
+            "icon.ico",
+            "Assets"
+          )
+
+          $staging = Join-Path $env:RUNNER_TEMP "SlickFlow"
+          New-Item -ItemType Directory -Force $staging | Out-Null
+          foreach ($file in $files) {
+            $source = Join-Path $publishDir $file
+            if (-not (Test-Path $source)) {
+              throw "Missing from the publish output: $file"
+            }
+            Copy-Item $source -Destination $staging -Recurse
+          }
+
+          Compress-Archive -Path "$staging/*" -DestinationPath "SlickFlow.zip" -Force
+          Get-ChildItem $staging -Recurse | ForEach-Object { $_.FullName.Substring($staging.Length + 1) }
 
       - name: Upload release asset
         uses: softprops/action-gh-release@v2
         with:
-          files: Flow.Launcher.Plugin.SlickFlow.zip
+          files: SlickFlow.zip

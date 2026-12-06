@@ -75,6 +75,11 @@ namespace Flow.Launcher.Plugin.SlickFlow.Settings
                 settings.IconDirPath = Path.Combine(defaultDir, "icons");
 
             Directory.CreateDirectory(settings.IconDirPath);
+
+            if (string.IsNullOrWhiteSpace(settings.ScriptsDirPath))
+                settings.ScriptsDirPath = Path.Combine(defaultDir, "scripts");
+
+            Directory.CreateDirectory(settings.ScriptsDirPath);
         }
 
         private static void ValidateAndFillDefaults(Settings settings, string? baseDirectory = null)

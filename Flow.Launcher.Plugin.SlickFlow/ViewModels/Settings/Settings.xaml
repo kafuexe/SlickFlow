@@ -19,8 +19,6 @@
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" /> <!-- filler -->
         </Grid.RowDefinitions>
         <Grid.ColumnDefinitions>
@@ -68,43 +66,95 @@
                     Command="{Binding BrowseIconFolderCommand}" />
         </Grid>
 
-        <!-- Python Interpreter Label -->
-        <TextBlock Grid.Row="4" Grid.Column="0" Text="Python Interpreter (python.exe or install folder; empty = auto-detect):"
-                   Margin="0,6,0,0" VerticalAlignment="Center" />
+        <!-- Scripting: interpreter paths, collapsed by default to keep the panel short.
+             The lines above and below mark it as a section even while it's collapsed. -->
+        <Border Grid.Row="4" Grid.Column="0"
+                Margin="0,8,0,2"
+                Padding="0,4"
+                BorderBrush="Gray"
+                BorderThickness="0,1,0,1">
+            <Expander Header="Scripting"
+                      IsExpanded="False"
+                      ToolTip="Which programs run script targets. Empty paths are auto-detected.">
+                <StackPanel Margin="12,2,0,0">
+                    <TextBlock Text="Scripts folder (where &quot;add &lt;alias&gt; script&quot; saves new scripts):" Margin="0,2,0,0" TextWrapping="Wrap" />
+                    <Grid Margin="0,4,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBox Grid.Column="0" VerticalAlignment="Center" Text="{Binding ScriptsDirPath}" />
+                        <Button Grid.Column="1" Content="Browse" Margin="6,0,0,0" Command="{Binding BrowseScriptsFolderCommand}" />
+                    </Grid>
 
-        <!-- Python Interpreter Path + Browse -->
-        <Grid Grid.Row="5" Grid.Column="0" Margin="0,4,0,0">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="Auto" />
-            </Grid.ColumnDefinitions>
+                    <TextBlock Text="Script editor new scripts open in (empty = Notepad):" Margin="0,6,0,0" TextWrapping="Wrap" />
+                    <Grid Margin="0,4,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBox Grid.Column="0" VerticalAlignment="Center" Text="{Binding ScriptEditorPath}"
+                                 ToolTip="An editor's .exe, e.g. Code.exe for VS Code." />
+                        <Button Grid.Column="1" Content="Browse" Margin="6,0,0,0" Command="{Binding BrowseScriptEditorCommand}" />
+                    </Grid>
 
-            <TextBox Grid.Column="0"
-                     VerticalAlignment="Center"
-                     Text="{Binding PythonPath}" />
+                    <TextBlock Text="Python (python.exe or install folder; empty = auto-detect):" Margin="0,6,0,0" TextWrapping="Wrap" />
+                    <Grid Margin="0,4,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBox Grid.Column="0" VerticalAlignment="Center" Text="{Binding PythonPath}" />
+                        <Button Grid.Column="1" Content="Browse" Margin="6,0,0,0" Command="{Binding BrowsePythonCommand}" />
+                    </Grid>
 
-            <Button Grid.Column="1"
-                    Content="Browse"
-                    Margin="6,0,0,0"
-                    Command="{Binding BrowsePythonCommand}" />
-        </Grid>
+                    <CheckBox Margin="0,6,0,0"
+                              Content="Run .ps1 scripts with PowerShell 7 (pwsh)"
+                              ToolTip="Falls back to Windows PowerShell when pwsh isn't installed."
+                              IsChecked="{Binding UsePwsh}" />
 
-        <!-- PowerShell Version -->
-        <CheckBox Grid.Row="6" Grid.Column="0"
-                  Margin="0,6,0,0"
-                  Content="Run .ps1 scripts with PowerShell 7 (pwsh)"
-                  ToolTip="Falls back to Windows PowerShell when pwsh isn't installed."
-                  IsChecked="{Binding UsePwsh}" />
+                    <TextBlock Text="Node.js for .js / .ts (node.exe or install folder; empty = auto-detect):" Margin="0,6,0,0" TextWrapping="Wrap" />
+                    <Grid Margin="0,4,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBox Grid.Column="0" VerticalAlignment="Center" Text="{Binding NodePath}" />
+                        <Button Grid.Column="1" Content="Browse" Margin="6,0,0,0" Command="{Binding BrowseNodeCommand}" />
+                    </Grid>
+
+                    <TextBlock Text="Bash for .sh / .bash (bash.exe; empty = Git Bash):" Margin="0,6,0,0" TextWrapping="Wrap" />
+                    <Grid Margin="0,4,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBox Grid.Column="0" VerticalAlignment="Center" Text="{Binding BashPath}" />
+                        <Button Grid.Column="1" Content="Browse" Margin="6,0,0,0" Command="{Binding BrowseBashCommand}" />
+                    </Grid>
+
+                    <TextBlock Text="AutoHotkey for .ahk (empty = Windows default):" Margin="0,6,0,0" TextWrapping="Wrap" />
+                    <Grid Margin="0,4,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBox Grid.Column="0" VerticalAlignment="Center" Text="{Binding AutoHotkeyPath}" />
+                        <Button Grid.Column="1" Content="Browse" Margin="6,0,0,0" Command="{Binding BrowseAutoHotkeyCommand}" />
+                    </Grid>
+                </StackPanel>
+            </Expander>
+        </Border>
 
         <!-- Action Buttons -->
-        <StackPanel Grid.Row="7" Grid.Column="0" Orientation="Horizontal" Margin="0,6,0,0">
+        <StackPanel Grid.Row="5" Grid.Column="0" Orientation="Horizontal" Margin="0,6,0,0">
             <Button Content="Save" Width="80" Command="{Binding SaveCommand}" />
             <Button Content="Add Item" Width="90" Margin="6,0,0,0" Command="{Binding AddItemCommand}" />
             <Button Content="Refresh" Width="80" Margin="6,0,0,0" Command="{Binding ReloadItemsCommand}" />
         </StackPanel>
 
         <!-- Import -->
-        <StackPanel Grid.Row="8" Grid.Column="0" Orientation="Horizontal" Margin="0,6,0,0">
+        <StackPanel Grid.Row="6" Grid.Column="0" Orientation="Horizontal" Margin="0,6,0,0">
             <Button Content="Import from SlickRun (.qrs)…"
                     Padding="8,0"
                     ToolTip="Add MagicWords from a SlickRun .qrs/.srl file. Existing items are never changed."
@@ -112,7 +162,7 @@
         </StackPanel>
 
         <!-- Help: round "?" button pinned to the bottom-left -->
-        <Button Grid.Row="9" Grid.Column="0"
+        <Button Grid.Row="7" Grid.Column="0"
                 HorizontalAlignment="Left"
                 VerticalAlignment="Bottom"
                 Margin="0,8,0,0"
@@ -204,7 +254,7 @@
         </Grid>
 
         <!-- Items List -->
-        <ListBox Grid.Row="2" Grid.Column="1" Grid.RowSpan="8"
+        <ListBox Grid.Row="2" Grid.Column="1" Grid.RowSpan="6"
             ItemsSource="{Binding Items}"
             MaxHeight="500"
             HorizontalContentAlignment="Stretch"

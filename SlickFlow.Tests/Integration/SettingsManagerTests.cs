@@ -82,6 +82,29 @@ public class SettingsManagerTests : IDisposable
     }
 
     [Fact]
+    public void Load_CreatesScriptsDirectory()
+    {
+        var settings = SettingsManager.Load(_tempDir);
+        settings.ScriptsDirPath.Should().Be(Path.Combine(_tempDir, "scripts"));
+        Directory.Exists(settings.ScriptsDirPath).Should().BeTrue();
+        settings.ScriptEditorPath.Should().BeEmpty();
+    }
+
+    [Fact]
+    public void SaveAndReload_PreservesScriptCreationSettings()
+    {
+        var settings = new Settings
+        {
+            ScriptsDirPath = Path.Combine(_tempDir, "myscripts"),
+            ScriptEditorPath = @"C:\Program Files\Microsoft VS Code\Code.exe"
+        };
+        SettingsManager.Save(settings, _tempDir);
+        var reloaded = SettingsManager.Load(_tempDir);
+        reloaded.ScriptsDirPath.Should().Be(settings.ScriptsDirPath);
+        reloaded.ScriptEditorPath.Should().Be(settings.ScriptEditorPath);
+    }
+
+    [Fact]
     public void Load_CorruptedFile_ReturnsDefaults()
     {
         var settingsPath = Path.Combine(_tempDir, "settings.json");

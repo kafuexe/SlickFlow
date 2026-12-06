@@ -11,11 +11,11 @@ public class CommandProcessor
 {
     private readonly Dictionary<string, ICommandHandler> _handlers;
 
-    public CommandProcessor(IItemRepository itemRepo, ItemValidator itemValidator, IconHelper iconHelper, string slickFlowIcon)
+    public CommandProcessor(IItemRepository itemRepo, ItemValidator itemValidator, IconHelper iconHelper, string slickFlowIcon, IPublicAPI? api = null)
     {
         _handlers = new Dictionary<string, ICommandHandler>(StringComparer.OrdinalIgnoreCase)
         {
-            ["add"] = new AddCommandHandler(itemRepo, itemValidator, slickFlowIcon),
+            ["add"] = new AddCommandHandler(itemRepo, itemValidator, slickFlowIcon, api),
             ["alias"] = new AliasCommandHandler(itemRepo, itemValidator, slickFlowIcon),
             ["remove"] = new RemoveCommandHandler(itemRepo, slickFlowIcon),
             ["delete"] = new DeleteCommandHandler(itemRepo, slickFlowIcon),
