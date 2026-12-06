@@ -267,13 +267,13 @@ Left side:
 - **DB File Path**: where your items are stored. Point it at a synced folder (OneDrive, Dropbox) to share items between PCs.
 - **Icon Folder Path**: where icons are saved.
 - **Scripting** (collapsed; click to expand): which programs run [script targets](#scripts) (leave a path empty to auto-detect), and where new scripts go.
+  - **Scripts Folder**: where [new scripts](#create-a-new-script-from-flow) are saved. Defaults to a `scripts` folder next to the icons folder.
+  - **Script Editor**: the program new scripts open in. Leave empty for Notepad.
   - **Python**: `python.exe` or an install folder.
   - **Run .ps1 scripts with PowerShell 7**: use `pwsh` instead of Windows PowerShell.
   - **Node.js**: `node.exe` or an install folder (used for `.js` and `.ts`).
   - **Bash**: `bash.exe` for `.sh` files. Empty = Git Bash.
   - **AutoHotkey**: the AutoHotkey exe or its folder. Empty = the Windows default for `.ahk`.
-  - **Scripts Folder**: where [new scripts](#create-a-new-script-from-flow) are saved. Defaults to a `scripts` folder next to the icons folder.
-  - **Script Editor**: the program new scripts open in. Leave empty for Notepad.
 - **Save / Add Item / Refresh**, and **Import from SlickRun**.
 - **?** (bottom left): opens this guide.
 

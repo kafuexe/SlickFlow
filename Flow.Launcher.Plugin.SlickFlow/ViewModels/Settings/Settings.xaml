@@ -77,7 +77,28 @@
                       IsExpanded="False"
                       ToolTip="Which programs run script targets. Empty paths are auto-detected.">
                 <StackPanel Margin="12,2,0,0">
-                    <TextBlock Text="Python (python.exe or install folder; empty = auto-detect):" Margin="0,2,0,0" TextWrapping="Wrap" />
+                    <TextBlock Text="Scripts folder (where &quot;add &lt;alias&gt; script&quot; saves new scripts):" Margin="0,2,0,0" TextWrapping="Wrap" />
+                    <Grid Margin="0,4,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBox Grid.Column="0" VerticalAlignment="Center" Text="{Binding ScriptsDirPath}" />
+                        <Button Grid.Column="1" Content="Browse" Margin="6,0,0,0" Command="{Binding BrowseScriptsFolderCommand}" />
+                    </Grid>
+
+                    <TextBlock Text="Script editor new scripts open in (empty = Notepad):" Margin="0,6,0,0" TextWrapping="Wrap" />
+                    <Grid Margin="0,4,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBox Grid.Column="0" VerticalAlignment="Center" Text="{Binding ScriptEditorPath}"
+                                 ToolTip="An editor's .exe, e.g. Code.exe for VS Code." />
+                        <Button Grid.Column="1" Content="Browse" Margin="6,0,0,0" Command="{Binding BrowseScriptEditorCommand}" />
+                    </Grid>
+
+                    <TextBlock Text="Python (python.exe or install folder; empty = auto-detect):" Margin="0,6,0,0" TextWrapping="Wrap" />
                     <Grid Margin="0,4,0,0">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
@@ -120,27 +141,6 @@
                         </Grid.ColumnDefinitions>
                         <TextBox Grid.Column="0" VerticalAlignment="Center" Text="{Binding AutoHotkeyPath}" />
                         <Button Grid.Column="1" Content="Browse" Margin="6,0,0,0" Command="{Binding BrowseAutoHotkeyCommand}" />
-                    </Grid>
-
-                    <TextBlock Text="Scripts folder (where &quot;add &lt;alias&gt; script&quot; saves new scripts):" Margin="0,6,0,0" TextWrapping="Wrap" />
-                    <Grid Margin="0,4,0,0">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-                        <TextBox Grid.Column="0" VerticalAlignment="Center" Text="{Binding ScriptsDirPath}" />
-                        <Button Grid.Column="1" Content="Browse" Margin="6,0,0,0" Command="{Binding BrowseScriptsFolderCommand}" />
-                    </Grid>
-
-                    <TextBlock Text="Script editor new scripts open in (empty = Notepad):" Margin="0,6,0,0" TextWrapping="Wrap" />
-                    <Grid Margin="0,4,0,0">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-                        <TextBox Grid.Column="0" VerticalAlignment="Center" Text="{Binding ScriptEditorPath}"
-                                 ToolTip="An editor's .exe, e.g. Code.exe for VS Code." />
-                        <Button Grid.Column="1" Content="Browse" Margin="6,0,0,0" Command="{Binding BrowseScriptEditorCommand}" />
                     </Grid>
                 </StackPanel>
             </Expander>
