@@ -125,11 +125,12 @@ public class AddCommandHandler : ICommandHandler
             .Distinct()
             .ToList();
 
+    /// <summary>Ranked above the other "add" hints so it always shows first.</summary>
     private Result UsageResult() => new()
     {
         Title = "Usage: add <alias1|alias2> <file-or-url> [args...] [runas]",
         SubTitle = $"Or: add <alias1|alias2> {ScriptKeyword}  to create a new script",
-        Score = int.MaxValue - 1001,
+        Score = int.MaxValue - 1000,
         IcoPath = _slickFlowIcon
     };
 
@@ -151,7 +152,7 @@ public class AddCommandHandler : ICommandHandler
             {
                 Title = "Create script file",
                 SubTitle = $"New PowerShell, Python, JavaScript, TypeScript, Bash or AutoHotkey script for: {string.Join(", ", aliases)}",
-                Score = int.MaxValue - 1000,
+                Score = int.MaxValue - 1001,
                 IcoPath = _slickFlowIcon,
                 Action = _ =>
                 {
@@ -244,7 +245,7 @@ public class AddCommandHandler : ICommandHandler
     {
         Title = "Can't create a script with this name",
         SubTitle = $"{nameCheck.Error} Use a different first alias.",
-        Score = int.MaxValue - 1000,
+        Score = int.MaxValue - 1001,
         IcoPath = _slickFlowIcon
     };
 
