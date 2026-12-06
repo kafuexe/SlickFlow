@@ -14,7 +14,7 @@ g                                               # type it, press Enter, type you
 - [Getting started](#getting-started)
 - [Commands](#commands)
 - [Advanced features](#advanced-features)
-  - [Scripts (PowerShell and Python)](#scripts-powershell-and-python)
+  - [Scripts](#scripts)
   - [Meta items: one alias, many launches](#meta-items-one-alias-many-launches)
   - [Placeholders and prompt mode](#placeholders-and-prompt-mode)
   - [Built-in tokens](#built-in-tokens)
@@ -111,7 +111,7 @@ Accepts a local image or a URL. Downloaded icons are cached in the icon folder.
 
 ## Advanced features
 
-### Scripts (PowerShell and Python)
+### Scripts
 
 Script targets run through their interpreter instead of opening in an editor:
 
@@ -120,13 +120,18 @@ Script targets run through their interpreter instead of opening in an editor:
 | `.ps1` | Windows PowerShell, or PowerShell 7 (`pwsh`) if enabled in settings. Starts with `-NoProfile -ExecutionPolicy Bypass`. |
 | `.py` | `python.exe` |
 | `.pyw` | `pythonw.exe` (no console window) |
+| `.js`, `.mjs`, `.cjs` | `node.exe` |
+| `.ts`, `.mts`, `.cts` | `node.exe` (needs Node 22.18 or newer, which runs TypeScript directly) |
+| `.sh`, `.bash` | Git Bash (`bash.exe`) |
+| `.ahk` | The AutoHotkey you set in settings, or else the Windows default (AutoHotkey's launcher, which picks v1 or v2 for each script) |
 
 ```bash
 add backup C:\scripts\backup.ps1 -Target D:\
 add rename C:\scripts\rename.py --dry-run
+add build C:\scripts\build.mjs --watch
 ```
 
-Python is found on `PATH` unless you set a Python interpreter (an exe or an install folder) in [settings](#settings-window). If PowerShell 7 is enabled but not installed, Windows PowerShell is used.
+Python, Node.js and Bash are found automatically (on `PATH`, plus the usual install folders) unless you set an interpreter in the **Scripting** section of [settings](#settings-window). WSL's `bash.exe` is skipped, since it can't run a Windows path. If an interpreter isn't found, the file opens with its default Windows handler. If PowerShell 7 is enabled but not installed, Windows PowerShell is used.
 
 ### Meta items: one alias, many launches
 
@@ -247,8 +252,12 @@ Select an item in Flow and press **Shift+Enter** to open its context menu:
 Left side:
 - **DB File Path**: where your items are stored. Point it at a synced folder (OneDrive, Dropbox) to share items between PCs.
 - **Icon Folder Path**: where icons are saved.
-- **Python Interpreter**: `python.exe` or an install folder. Leave empty to use the one on `PATH`.
-- **Run .ps1 scripts with PowerShell 7**: use `pwsh` instead of Windows PowerShell.
+- **Scripting** (collapsed; click to expand): which programs run [script targets](#scripts). Leave a path empty to auto-detect.
+  - **Python**: `python.exe` or an install folder.
+  - **Run .ps1 scripts with PowerShell 7**: use `pwsh` instead of Windows PowerShell.
+  - **Node.js**: `node.exe` or an install folder (used for `.js` and `.ts`).
+  - **Bash**: `bash.exe` for `.sh` files. Empty = Git Bash.
+  - **AutoHotkey**: the AutoHotkey exe or its folder. Empty = the Windows default for `.ahk`.
 - **Save / Add Item / Refresh**, and **Import from SlickRun**.
 - **?** (bottom left): opens this guide.
 
